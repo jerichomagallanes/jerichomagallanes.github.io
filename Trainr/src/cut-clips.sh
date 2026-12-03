@@ -1,7 +1,9 @@
 #!/bin/zsh
-# cut_all.sh — tight cuts: motion starts ~0.5 s in, ends ~0.6 s after the last action. Raw is VFR, so fps=24 before trim.
+# cut_all.sh — the 2.0 cuts, kept for setup. Since 2.1 the plan, progress, build and Adjust clips go through
+# squeeze.py instead (see the README): the marks drift from the video when the recorder starts late.
+# Tight cuts: motion starts ~0.5 s in, ends ~0.6 s after the last action. Raw is VFR, so fps=24 before trim.
 set -eu
-S=/private/tmp/claude-501/-Users-jericho-StudioProjects-Trainr/c7efe0bd-083b-4b4a-b1a2-e87729cca221/scratchpad; OUT=~/StudioProjects/jerichomagallanes.github.io/Trainr/assets/clips
+S=${CLIPS_DIR:-${TMPDIR:-/tmp}/trainr-clips}; OUT=~/StudioProjects/jerichomagallanes.github.io/Trainr/assets/clips
 enc() { ffmpeg -v error -y -i "$1" -filter_complex "$2" -map "[v]" -an -c:v libx264 -preset slow -crf 27 -pix_fmt yuv420p -movflags +faststart "$3"; }
 poster() { ffmpeg -v error -y -ss "$2" -i "$1" -frames:v 1 -vf "scale=660:-2" "$S/clips/_poster.png"; python3 -c "from PIL import Image; Image.open('$S/clips/_poster.png').save('$3', quality=82)"; }
 m() { awk -v t0=$(cat $S/clips/$1.t0) -v k="$2" '$1=="MARK" && $2==k {printf "%.2f", $3 - t0}' $S/clips/$1.log; }

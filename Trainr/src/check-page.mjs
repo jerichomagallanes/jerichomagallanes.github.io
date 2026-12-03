@@ -17,7 +17,7 @@ for (const [label, w, h, mobile] of [["mobile", 390, 844, true], ["desktop", 140
   await cdp("Page.navigate", { url: URL0 + "?cdp=" + Date.now() }); await sleep(2500);
   const top = await evaluate(`({ js: document.documentElement.classList.contains('js'), reveals: document.querySelectorAll('.reveal').length, inTop: document.querySelectorAll('.reveal.in').length, h1: [...document.querySelectorAll('.hero h1 .line > span')].map(s => s.classList.contains('in')), nav: document.querySelector('nav').className })`);
   console.log(label, "top:", JSON.stringify(top)); await shot(`${label}-hero.png`);
-  const ids = ["plan", "adjust", "setup", "session", "progress"];
+  const ids = ["plan", "adjust", "setup", "build", "session", "progress"];
   for (const sec of ids) {
     await evaluate(`document.querySelector('#${sec} video').scrollIntoView({block:'center'}); true`); await sleep(1800);
     const st = await evaluate(`(() => { const v = document.querySelector('#${sec} video'); const r = v.getBoundingClientRect(); return { paused: v.paused, t: +v.currentTime.toFixed(2), ready: v.readyState, inView: r.top < innerHeight && r.bottom > 0, phoneIn: v.closest('.phone').classList.contains('in'), copyIn: [...document.querySelectorAll('#${sec} .copy > .reveal')].every(e => e.classList.contains('in')) }; })()`);

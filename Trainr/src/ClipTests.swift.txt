@@ -29,19 +29,41 @@ extension OnboardingFlowTests {
         app.buttons["Barbell"].tap(); pause(1.4); mark("end")
     }
 
+    // Needs a fixture that is not in the app, appended to UITestFixtures.seed in the same
+    // throwaway checkout: last week logged in full, this week starting today, so today is
+    // Full Body Strength with last week's numbers beside it.
+    //     case "storeDay":
+    //         try? store.savePlan(week(1, for: user, startingDaysAgo: 7, shape: .finished))
+    //         try? store.savePlan(week(2, for: user, startingDaysAgo: 0, shape: .fresh))
     @MainActor
     func testClipSession() {
-        let app = clipLaunch(["-seedFixture", "midWeek"])
+        let app = clipLaunch(["-seedFixture", "storeDay"])
         XCTAssertTrue(app.staticTexts["YOUR WEEKLY WORKOUT PLAN"].waitForExistence(timeout: 20))
-        app.buttons.matching(NSPredicate(format: "label CONTAINS 'TODAY'")).firstMatch.tap()
+        app.buttons["START TODAY'S WORKOUT"].tap()
         let ticks = app.ticks("Set complete", done: false)
-        XCTAssertTrue(ticks.firstMatch.waitForExistence(timeout: 20)); mark("start"); pause(1.2)
-        ticks.firstMatch.tap(); pause(1.1)
-        app.swipeUp(velocity: .slow); pause(0.8)
-        let next = app.ticks("Set complete", done: false)
-        if next.firstMatch.exists { next.firstMatch.tap(); pause(1.0) }
-        if next.firstMatch.exists { next.firstMatch.tap(); pause(1.0) }
+        XCTAssertTrue(ticks.firstMatch.waitForExistence(timeout: 20)); mark("start"); pause(1.4)
+        ticks.firstMatch.tap(); pause(2.0)
+        let add = app.buttons["Add 15 seconds of rest"]
+        if add.waitForExistence(timeout: 3) { add.tap(); pause(1.6) }
+        ticks.firstMatch.tap(); pause(2.0)
         app.swipeUp(velocity: .slow); pause(1.6); mark("end")
+    }
+
+    @MainActor
+    func testClipBuild() {
+        let app = clipLaunch(["-seedFixture", "midWeek", "-proLocked"])
+        XCTAssertTrue(app.staticTexts["YOUR WEEKLY WORKOUT PLAN"].waitForExistence(timeout: 20))
+        app.scrollUntilHittable(app.buttons["Options for Lower Body Power"]); mark("start"); pause(1.2)
+        app.buttons["Options for Lower Body Power"].tap(); pause(1.0)
+        app.buttons["Edit workout"].tap()
+        XCTAssertTrue(app.staticTexts["EDIT WORKOUT"].waitForExistence(timeout: 5)); pause(1.6)
+        app.buttons["Options for Jump Squats"].tap(); pause(1.0)
+        app.buttons["Add to superset"].tap()
+        XCTAssertTrue(app.staticTexts["Superset with"].waitForExistence(timeout: 5)); pause(1.2)
+        let named = app.buttons.matching(NSPredicate(format: "label == %@", "Walking Lunges"))
+        XCTAssertTrue(named.firstMatch.waitForExistence(timeout: 3))
+        named.allElementsBoundByIndex.last(where: \.isHittable)?.tap()
+        XCTAssertTrue(app.staticTexts["SUPERSET A"].firstMatch.waitForExistence(timeout: 5)); pause(2.2); mark("end")
     }
 
     @MainActor
